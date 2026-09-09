@@ -23,7 +23,10 @@ import { buscarProximaDose } from "@/services/doseService";
 
 import { calcularTempoRestante } from "@/utils/doseUtils";
 
-import { calcularProgresso } from "@/utils/progressoUtils";
+import {
+	calcularProgresso,
+	obterEstadoProgresso,
+} from "@/utils/progressoUtils";
 
 import { buscarResumoHoje } from "@/services/doseService";
 
@@ -78,6 +81,8 @@ export default function Home() {
 		new Date(proximaDose.previstoPara).getTime() < agora.getTime();
 
 	const progresso = calcularProgresso(resumoHoje.tomadas, resumoHoje.previstas);
+
+	const estadoProgresso = obterEstadoProgresso(progresso);
 
 	return (
 		<div className="min-h-screen bg-gray-100 flex justify-center">
@@ -169,7 +174,13 @@ export default function Home() {
 
 						<div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
 							<div
-								className="h-full bg-blue-600 rounded-full transition-all duration-300"
+								className={`h-full rounded-full transition-all duration-300 ${
+									estadoProgresso === "concluido"
+										? "bg-green-500"
+										: estadoProgresso === "quase"
+											? "bg-yellow-500"
+											: "bg-blue-600"
+								}`}
 								style={{ width: `${progresso}%` }}
 							/>
 						</div>
@@ -177,6 +188,26 @@ export default function Home() {
 						<p className="text-xs text-gray-500 mt-1 text-center">
 							{resumoHoje.tomadas} de {resumoHoje.previstas} doses tomadas
 						</p>
+					</div>
+
+					<div className="mt-3 text-center">
+						{estadoProgresso === "andamento" && (
+							<p className="text-sm text-gray-600">
+								🔵 Você ainda tem doses para tomar hoje.
+							</p>
+						)}
+
+						{estadoProgresso === "quase" && (
+							<p className="text-sm text-gray-600">
+								🟡 Você está quase concluindo as doses de hoje.
+							</p>
+						)}
+
+						{estadoProgresso === "concluido" && (
+							<p className="text-sm text-gray-600">
+								🟢 🎉 Todas as doses de hoje foram tomadas!
+							</p>
+						)}
 					</div>
 				</div>
 
