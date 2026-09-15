@@ -8,6 +8,7 @@ import {
 	where,
 	orderBy,
 	limit,
+	onSnapshot,
 } from "firebase/firestore";
 
 import { db } from "@/lib/firebase";
@@ -273,4 +274,35 @@ export async function buscarResumoHoje() {
 		tomadas,
 		pendentes,
 	};
+}
+
+export function subscribeResumoHoje(
+	callback: (resumo: {
+		previstas: number;
+		tomadas: number;
+		pendentes: number;
+	}) => void,
+) {
+	const hoje = formatarDataLocal(new Date());
+
+	const q = query(collection(db, "doses"), where("data", "==", hoje));
+
+	return onSnapshot(q, (snapshot) => {
+		const doses = snapshot.docs.map((doc) => ({
+			id: doc.id,
+			...doc.data(),
+		})) as Dose[];
+
+		const previstas = doses.length;
+
+		const tomadas = doses.filter((dose) => dose.status === "confirmada").length;
+
+		const pendentes = doses.filter((dose) => dose.status === "pendente").length;
+
+		callback({
+			previstas,
+			tomadas,
+			pendentes,
+		});
+	});
 }

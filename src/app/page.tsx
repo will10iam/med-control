@@ -19,7 +19,7 @@ import { FaPlus } from "react-icons/fa6";
 import { toast } from "sonner";
 
 import { Dose } from "@/types/Dose";
-import { buscarProximaDose } from "@/services/doseService";
+import { buscarProximaDose, subscribeResumoHoje } from "@/services/doseService";
 
 import { calcularTempoRestante } from "@/utils/doseUtils";
 
@@ -27,8 +27,6 @@ import {
 	calcularProgresso,
 	obterEstadoProgresso,
 } from "@/utils/progressoUtils";
-
-import { buscarResumoHoje } from "@/services/doseService";
 
 export default function Home() {
 	const [medicamentos, setMedicamentos] = useState<Medicamento[]>([]);
@@ -39,7 +37,7 @@ export default function Home() {
 		pendentes: 0,
 	});
 
-	useEffect(() => {
+	/* useEffect(() => {
 		async function carregarDashboard() {
 			const dose = await buscarProximaDose();
 			setProximaDose(dose);
@@ -57,6 +55,30 @@ export default function Home() {
 		});
 
 		return () => unsubscribe();
+	}, []); */
+
+	useEffect(() => {
+		async function carregarProximaDose() {
+			const dose = await buscarProximaDose();
+			setProximaDose(dose);
+		}
+
+		carregarProximaDose();
+
+		const unsubscribeMedicamentos = subscribeMedicamentos(
+			(data: Medicamento[]) => {
+				setMedicamentos(data);
+			},
+		);
+
+		const unsubscribeResumo = subscribeResumoHoje((resumo) => {
+			setResumoHoje(resumo);
+		});
+
+		return () => {
+			unsubscribeMedicamentos();
+			unsubscribeResumo();
+		};
 	}, []);
 
 	async function handleAtivarNotificacoes() {
@@ -204,8 +226,8 @@ export default function Home() {
 						)}
 
 						{estadoProgresso === "concluido" && (
-							<p className="text-sm text-gray-600">
-								🟢 🎉 Todas as doses de hoje foram tomadas!
+							<p className="text-sm font-semibold text-green-600 text-center">
+								🎉 Todas as doses de hoje foram tomadas!
 							</p>
 						)}
 					</div>
