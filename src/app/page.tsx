@@ -104,7 +104,7 @@ export default function Home() {
 
 	const progresso = calcularProgresso(resumoHoje.tomadas, resumoHoje.previstas);
 
-	const estadoProgresso = obterEstadoProgresso(progresso);
+	const estadoProgresso = obterEstadoProgresso(progresso, resumoHoje.previstas);
 
 	return (
 		<div className="min-h-screen bg-gray-100 flex justify-center">
@@ -213,6 +213,12 @@ export default function Home() {
 					</div>
 
 					<div className="mt-3 text-center">
+						{estadoProgresso === "sem doses" && (
+							<p className="text-sm text-gray-500 text-center">
+								ℹ️ Nenhuma dose prevista para hoje.
+							</p>
+						)}
+
 						{estadoProgresso === "andamento" && (
 							<p className="text-sm text-gray-600">
 								🔵 Você ainda tem doses para tomar hoje.
