@@ -139,25 +139,38 @@ export async function usarComprimido(
 		novoEstoque <= alertaMinimo &&
 		!medicamento.estoqueBaixoNotificado
 	) {
-		fetch("/api/telegram/estoque-baixo", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				nome: medicamento.nome,
-				estoqueRestante: novoEstoque,
-				alertaMinimo,
-			}),
-		})
-			.then(async (response) => {
-				if (response.ok) {
-					await marcarEstoqueBaixoNotificado(id);
-				}
-			})
-			.catch((error) => {
-				console.error("Erro ao enviar notificação de estoque baixo:", error);
-			});
+		try {
+			const response = await fetch("/api/telegram/estoque-baixo", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+				},
+				body: JSON.stringify({
+					nome: medicamento.nome,
+					estoqueRestante: novoEstoque,
+					alertaMinimo,
+				}),
+		});
+		const resultado = await response.json();
+
+		console.log("Resposta estoque baixo:", {
+			status: response.status,
+			ok: response.ok,
+			resultado
+		});
+
+		if(!response.ok) {
+			throw new Error(
+				`API estoque baixo retornou ${response.status}`,
+			);
+		}
+		await marcarEstoqueBaixoNotificado(id);
+				} catch(error) {
+				console.error(
+					"Erro ao enviar notificação de estoque baixo:",
+					 error,
+				);
+			};
 	}
 
 	if (

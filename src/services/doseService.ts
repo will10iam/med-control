@@ -89,7 +89,10 @@ export async function criarPrimeiraDose(
 
 		notificacoes: {
 			lembrete10min: false,
-			atraso15min: false,
+    horarioDose: false,
+    atraso10min: false,
+    atraso20min: false,
+    atraso30min: false,
 		},
 
 		createdAt: new Date().toISOString(),
@@ -144,7 +147,10 @@ export async function criarProximaDose(dose: Dose) {
 
 		notificacoes: {
 			lembrete10min: false,
-			atraso15min: false,
+    horarioDose: false,
+    atraso10min: false,
+    atraso20min: false,
+    atraso30min: false,
 		},
 
 		createdAt: new Date().toISOString(),
@@ -305,4 +311,34 @@ export function subscribeResumoHoje(
 			pendentes,
 		});
 	});
+}
+
+export type CampoNotificacaoDose =
+    | "lembrete10min"
+    | "horarioDose"
+    | "atraso10min"
+    | "atraso20min"
+    | "atraso30min";
+
+export async function buscarDosesPendentes() {
+    const q = query(
+        collection(db, "doses"),
+        where("status", "==", "pendente"),
+    );
+
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+    })) as Dose[];
+}
+
+export async function marcarNotificacaoDose(
+    id: string,
+    campo: CampoNotificacaoDose,
+) {
+    await updateDoc(doc(db, "doses", id), {
+        [`notificacoes.${campo}`]: true,
+    });
 }

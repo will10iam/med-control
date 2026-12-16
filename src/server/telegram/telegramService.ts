@@ -41,7 +41,7 @@ ${medicamento.quantidadePorCaixa} comprimidos
 	await sendTelegramMessage(mensagem);
 }
 
-export async function enviarLembreteDose(nome: string, horario: string) {
+/* export async function enviarLembreteDose(nome: string, horario: string) {
 	const mensagem = `
 💊 Hora do seu medicamento!
 
@@ -79,6 +79,68 @@ MedControl
 
 	await sendTelegramMessage(mensagem);
 }
+ */
+
+
+export async function enviarLembreteDose(nome: string, horario: string) {
+	const mensagem = `
+💊 *Seu medicamento está próximo!*
+
+Daqui a 10 minutos você deverá tomar:
+
+💊 ${nome}
+
+🕒 Horário: ${horario}
+
+Prepare-se para confirmar a dose no aplicativo.
+
+MedControl
+`;
+
+	await sendTelegramMessage(mensagem);
+}
+
+export async function enviarLembreteHorarioDose(
+	nome: string,
+	horario: string,
+) {
+	const mensagem = `
+⏰ *Está na hora do seu medicamento!*
+
+💊 Medicamento: ${nome}
+
+🕒 Horário previsto: ${horario}
+
+Após tomar, confirme a dose no aplicativo.
+
+MedControl
+`;
+
+	await sendTelegramMessage(mensagem);
+}
+
+export async function enviarLembreteAtraso(
+	nome: string,
+	horario: string,
+	minutosAtraso: 10 | 20 | 30,
+) {
+	const mensagem = `
+⚠️ *Atenção: dose ainda não confirmada!*
+
+💊 Medicamento: ${nome}
+
+🕒 Horário previsto: ${horario}
+
+⏱️ Já se passaram ${minutosAtraso} minutos desde o horário previsto.
+
+Caso já tenha tomado o medicamento, abra o MedControl e confirme a dose.
+
+MedControl
+`;
+
+	await sendTelegramMessage(mensagem);
+}
+
 
 export async function enviarDoseConfirmada(
 	nome: string,

@@ -13,11 +13,17 @@ export type Dose = {
 
 	status: StatusDose;
 
-	lembreteEnviado?: boolean;
+	/* lembreteEnviado?: boolean; */
 
 	notificacoes: {
 		lembrete10min: boolean;
-		atraso15min: boolean;
+		horarioDose: boolean;
+		atraso10min: boolean;
+		atraso20min: boolean;
+		atraso30min: boolean;
+
+		// Compatibilidade temporária com doses antigas
+        atraso15min?: boolean;
 	};
 
 	confirmadoEm?: string;

@@ -13,7 +13,7 @@ import {
 import { getStatus } from "@/utils/medicamentoUtils";
 
 import { db } from "@/lib/firebase";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot, Timestamp } from "firebase/firestore";
 
 import Link from "next/link";
 
@@ -62,8 +62,20 @@ export default function MedicamentoDetalhe() {
 		if (status === "Acabou") return "bg-red-600 text-red-700";
 	}
 
-	function formatarData(dataISO: string) {
-		const date = new Date(dataISO);
+	function formatarData(data: string | Date | Timestamp) {
+		let date: Date;
+
+		if (data instanceof Timestamp) {
+			date = data.toDate();
+		} else if (data instanceof Date) {
+			date = data;
+		} else {
+			date = new Date(data);
+		}
+
+		if (isNaN(date.getTime())) {
+			return "Data inválida";
+		}
 
 		const formatado = new Intl.DateTimeFormat("pt-BR", {
 			day: "numeric",
