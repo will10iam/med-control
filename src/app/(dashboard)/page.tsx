@@ -23,6 +23,8 @@ import { buscarProximaDose, subscribeResumoHoje } from "@/services/doseService";
 
 import { calcularTempoRestante } from "@/utils/doseUtils";
 
+import ProtecaoRota from "@/components/ProtecaoRota";
+
 import {
 	calcularProgresso,
 	obterEstadoProgresso,
@@ -107,6 +109,7 @@ export default function Home() {
 	const estadoProgresso = obterEstadoProgresso(progresso, resumoHoje.previstas);
 
 	return (
+		<ProtecaoRota>
 		<div className="min-h-screen bg-gray-100 flex justify-center">
 			<div className="w-full max-w-md bg-gray-100 p-4">
 				<div className="flex space-x-16">
@@ -267,5 +270,7 @@ export default function Home() {
 				</div>
 			</div>
 		</div>
+
+		</ProtecaoRota>
 	);
 }
